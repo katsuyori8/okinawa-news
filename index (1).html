@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okinawa News</title>
+<style>
+  :root { --bg: #fff; --text: #111; --muted: #666; --link: #0b3bd6; --line: #ccc; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121212; --text: #eee; --muted: #aaa; --link: #8ab4ff; --line: #444; color-scheme: dark; }
+  }
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 16px; line-height: 1.5; background: var(--bg); color: var(--text); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--text); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  ul { padding: 0; }
+  li { list-style: none; margin: 0 0 14px; }
+  a { font-weight: 600; color: var(--link); }
+  small { display: block; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Okinawa News</h1>
+<nav id="tabs"></nav>
+<ul id="list"><li>Loading...</li></ul>
+<script>
+  // Each tab has a list of words. An article appears in a tab if its headline contains one of them.
+  // Add or remove words here to change how articles are sorted.
+  const GENRES = [
+    ["Politics & Bases", ["military", "base", "marine", "navy", "army", "air force", "troops", "soldier", "servicemember", "defense", "governor", "election", "government", "china", "taiwan", "missile", "protest", "curfew", "futenma", "henoko", "kadena"]],
+    ["Travel & Events", ["travel", "tourism", "tourist", "flight", "fly", "airline", "airport", "nonstop", "hotel", "resort", "cruise", "beach", "festival", "event"]],
+    ["Culture & Food", ["culture", "cultural", "heritage", "history", "castle", "museum", "karate", "art", "music", "dance", "food", "restaurant", "kitchen", "cuisine", "culinary"]],
+    ["Weather & Disasters", ["typhoon", "weather", "earthquake", "tsunami", "flood", "heavy rain", "tropical storm", "heatstroke"]],
+    ["Community", ["community", "school", "student", "children", "resident", "volunteer", "charity", "toy drive", "donation", "game"]]
+  ];
+
+  const list = document.getElementById("list");
+  const tabs = document.getElementById("tabs");
+  let articles = [];
+  let current = "All";
+
+  function genresFor(title) {
+    const text = title.toLowerCase();
+    const found = GENRES
+      .filter(([, words]) => words.some(word => new RegExp("\\b" + word + "(s|es)?\\b").test(text)))
+      .map(([name]) => name);
+    return found.length ? found : ["Other"];
+  }
+
+  function show(text) {
+    list.textContent = "";
+    const li = document.createElement("li");
+    li.textContent = text;
+    list.appendChild(li);
+  }
+
+  function inTab(item, name) {
+    return name === "All" || item.genres.includes(name);
+  }
+
+  function renderTabs() {
+    tabs.textContent = "";
+    for (const name of ["All", ...GENRES.map(g => g[0]), "Other"]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = name + " (" + articles.filter(a => inTab(a, name)).length + ")";
+      button.setAttribute("aria-pressed", name === current);
+      button.onclick = () => { current = name; renderTabs(); renderList(); };
+      tabs.appendChild(button);
+    }
+  }
+
+  function renderList() {
+    const shown = articles.filter(a => inTab(a, current));
+    if (!shown.length) { show("No articles in this tab yet."); return; }
+    list.textContent = "";
+    for (const item of shown) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = item.link;
+      a.textContent = item.title;
+      a.target = "_blank";
+      a.rel = "noopener";
+      const small = document.createElement("small");
+      const date = new Date(item.published).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+      small.textContent = item.source + " | " + date;
+      li.append(a, small);
+      list.appendChild(li);
+    }
+  }
+
+  fetch("news.json")
+    .then(r => { if (!r.ok) throw new Error("not found"); return r.json(); })
+    .then(items => {
+      articles = items
+        .filter(item => /^https?:\/\//.test(item.link))
+        .map(item => ({ ...item, genres: genresFor(item.title) }));
+      if (!articles.length) { show("No articles yet."); return; }
+      renderTabs();
+      renderList();
+    })
+    .catch(() => show("No articles yet. Run the update workflow once to create news.json."));
+</script>
+</body>
+</html>
