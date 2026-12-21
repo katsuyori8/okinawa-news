@@ -1,4 +1,12 @@
 [
-  {"name": "Ryukyu Shimpo (English)", "url": "https://english.ryukyushimpo.jp/feed/"},
-  {"name": "Google News: Okinawa", "url": "https://news.google.com/rss/search?q=Okinawa&hl=en-US&gl=US&ceid=US:en"}
+  {
+    "name": "Ryukyu Shimpo (English)",
+    "url": "https://english.ryukyushimpo.jp/feed/"
+  },
+  {
+    "name": "Google News: Okinawa",
+    "url": "https://news.google.com/rss/search?q=Okinawa&hl=en-US&gl=US&ceid=US:en",
+    "keywords": ["okinawa", "naha", "kadena", "futenma", "henoko", "ryukyu", "shuri", "ginowan", "ishigaki", "yonaguni", "iriomote", "camp schwab", "camp hansen", "camp foster"],
+    "exclude": ["DVIDS"]
+  }
 ]
